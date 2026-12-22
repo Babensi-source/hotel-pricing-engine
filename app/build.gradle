@@ -1,0 +1,35 @@
+plugins {
+    id 'application'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+application {
+    mainClass = 'com.sleepyhollow.Main'
+}
+
+// Separate source set for the dependency-free Java behavioral checks.
+sourceSets {
+    smoke {
+        java.srcDir('../verification')
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+tasks.register('smokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs the supplied baseline behavior checks.'
+    dependsOn tasks.named('smokeClasses')
+    classpath = sourceSets.smoke.runtimeClasspath
+    mainClass = 'SmokeTest'
+}
+
+// The normal build also verifies the baseline behavior.
+tasks.named('check') {
+    dependsOn tasks.named('smokeTest')
+}
